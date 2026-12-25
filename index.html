@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مسألة الإسكان خطوة بخطوة</title>
+<meta name="claude:search" content="حاسبة تفاعلية بالعربي لمسألة برنامج الإسكان. غيّر مساحة الموقع والكثافة وفئات الإسكان وشوف عدد السكان والوحدات والعمارات بالمعادلات خطوة بخطوة.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--card:#f5f7f2;--ink:#2f3b34;--mute:#5b695f;--line:#d0dacf;--acc:#44705e;--hi:#e3ebd9;--ok:#2c6a46;--no:#a0473f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 Cairo,Tahoma,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px}
+h1{font-size:1.9rem;line-height:1.4;margin:0}h2{font-size:1.2rem;margin:28px 0 8px;color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{font-size:.85rem;color:var(--mute)}
+input{display:block;width:100%;font:700 1.1rem Cairo,sans-serif;color:var(--ink);background:var(--hi);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+button{font:700 .95rem Cairo,sans-serif;padding:8px 14px;border-radius:6px;border:1px solid var(--acc);background:none;color:var(--acc);cursor:pointer;margin:8px 0 0 6px}
+button.on{background:var(--acc);color:var(--card)}
+.eq{display:block;direction:rtl;font-weight:700;font-size:1.05rem}
+.why{color:var(--mute);font-size:.9rem;margin:0}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
+b.r{background:var(--hi);padding:0 6px;border-radius:4px}
+</style></head><body><main>
+<h1>مسألة الإسكان خطوة بخطوة</h1>
+<p>الفكرة كلها: عندك <b>أرض</b>، عايز تعرف <b>هيسكن فيها كام واحد</b>، محتاجين <b>كام شقة</b>، والشقق دي تتحط في <b>كام عمارة</b>.</p>
+<button id="p47">مثال الدكتورة (47 فدان)</button><button id="p70">المشروع (70 فدان)</button>
+
+<h2>المعطيات (الخانات الملونة غيّرها)</h2>
+<div class="box grid" id="site"></div>
+<h2>أولاً: الموقع كله</h2>
+<div id="gen"></div>
+<h2>ثانياً: كل فئة لوحدها</h2>
+<p class="why">نفس الخطوات بتتكرر 3 مرات. اختار الفئة.</p>
+<div id="tabs"></div>
+<div class="box grid" id="cat"></div>
+<div id="steps"></div>
+<h2>الملخص</h2>
+<div class="box" id="sum"></div>
+<p class="why">مساحة العمارة وعدد الشقق في الدور بييجوا من <b>تصميمك أنت</b> للنموذج. أرقام الاقتصادي والمتميز هنا افتراضية. وطريقة المحاضرة بتوزع كل مساحة البناء على السكن، فراجع مع الدكتورة مساحة الخدمات.</p>
+</main>
+<script>
+const names=['اقتصادي','متوسط','متميز'];
+const make=(fed,mf)=>({s:{fed,den:120,cov:25,fl:5},c:[
+{pct:50,fam:5,min:65,foot:480,ap:6},
+{pct:35,fam:mf,min:90,foot:960,ap:6},
+{pct:15,fam:4,min:140,foot:640,ap:4}]});
+let d,t=1;
+const $=id=>document.getElementById(id);
+const f=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:1}):'—';
+const up=n=>Math.ceil(n-1e-9);
+const field=(o,k,l,g)=>`<label>${l}<input type="number" min="0" step="any" value="${o[k]}" data-g="${g}" data-k="${k}"></label>`;
+const step=(h,e,w)=>`<div class="box"><b>${h}</b><span class="eq">${e}</span><p class="why">${w}</p></div>`;
+function calc(c){const s=d.s,N=s.fed*s.den,A=s.fed*4200,B=A*s.cov/100,P=N*c.pct/100,U=up(P/c.fam),S=B*c.pct/100,per=s.fl*c.ap,n=up(U/per),max=Math.floor(S/c.foot);return{N,A,B,P,U,S,per,n,max}}
+function form(){
+$('site').innerHTML=field(d.s,'fed','مساحة الأرض (فدان)','s')+field(d.s,'den','الكثافة السكنية (فرد/فدان)','s')+field(d.s,'cov','نسبة البناء %','s')+field(d.s,'fl','عدد أدوار العمارة (أرضي + 4 = 5)','s');
+$('tabs').innerHTML=names.map((n,i)=>`<button class="${i==t?'on':''}" data-t="${i}">${n}</button>`).join('');
+const c=d.c[t];
+$('cat').innerHTML=field(c,'pct','نسبة الفئة من السكان %','c')+field(c,'fam','متوسط أفراد الأسرة','c')+field(c,'min','أقل مساحة للشقة م²','c')+field(c,'foot','مساحة دور العمارة م²','c')+field(c,'ap','عدد الشقق في الدور','c');
+show()}
+function show(){
+const c=d.c[t],s=d.s,r=calc(c),av=c.foot/c.ap,tot=d.c.reduce((a,x)=>a+x.pct,0);
+$('gen').innerHTML=step('1. عدد السكان',`${f(s.fed)} × ${f(s.den)} = <b class="r">${f(r.N)} فرد</b>`,'المساحة بالفدان × عدد الأفراد المسموح في الفدان')+
+step('2. مساحة الأرض بالمتر',`${f(s.fed)} × 4200 = <b class="r">${f(r.A)} م²</b>`,'الفدان = 4200 م² تقريباً')+
+step('3. المساحة المسموح تتبني على الأرض',`${f(r.A)} × ${f(s.cov)}% = <b class="r">${f(r.B)} م²</b>`,'دي مسقط المباني على الأرض (الدور الأرضي)، والباقي شوارع وخضرة وفراغات.');
+$('steps').innerHTML=step('4. سكان الفئة',`${f(r.N)} × ${f(c.pct)}% = <b class="r">${f(r.P)} فرد</b>`,'نصيب الفئة من إجمالي السكان')+
+step('5. عدد الشقق',`${f(r.P)} ÷ ${f(c.fam)} = <b class="r">${f(r.U)} شقة</b>`,'كل أسرة ليها شقة. بنقرّب لفوق عشان محدش يفضل من غير سكن.')+
+step('6. شقق العمارة الواحدة',`${f(c.ap)} شقق × ${f(s.fl)} أدوار = <b class="r">${f(r.per)} شقة</b>`,`متوسط مساحة الشقة بالسلم والطرقة = ${f(av)} م² <span class="${av>=c.min?'ok':'no'}">${av>=c.min?'✓ أكبر من الحد الأدنى':'✗ أصغر من الحد الأدنى'}</span>`)+
+step('7. عدد العمارات المطلوب',`${f(r.U)} ÷ ${f(r.per)} = <b class="r">${f(r.n)} عمارة</b>`,'بنقرّب لفوق، مفيش نص عمارة.')+
+step('8. اتأكد إن العمارات تدخل في الأرض',`${f(r.n)} × ${f(c.foot)} = ${f(r.n*c.foot)} م² من المسموح ${f(r.S)} م²`,`<span class="${r.n<=r.max?'ok':'no'}">${r.n<=r.max?'✓ مناسب':'✗ مش مناسب: قلل مساحة العمارة أو زوّد الشقق في الدور'}</span>. المسموح للفئة = ${f(r.B)} × ${f(c.pct)}%، يعني أقصى ${f(r.max)} عمارة.`);
+let u=0,m=0;const rows=d.c.map((x,i)=>{const q=calc(x);u+=q.U;m+=q.n;return`<div><b>${names[i]}:</b> ${f(q.U)} شقة في ${f(q.n)} عمارة <span class="${q.n<=q.max?'ok':'no'}">${q.n<=q.max?'✓':'✗'}</span></div>`}).join('');
+$('sum').innerHTML=rows+`<div><b>الإجمالي:</b> ${f(u)} شقة في ${f(m)} عمارة</div>`+(tot!=100?`<div class="no">مجموع نسب الفئات ${f(tot)}% ولازم يبقى 100%</div>`:'')}
+document.addEventListener('input',e=>{const {g,k}=e.target.dataset;if(!k)return;(g=='s'?d.s:d.c[t])[k]=+e.target.value;show()});
+function load(x){d=x?make(47,4.3):make(70,4.5);$('p47').className=x?'on':'';$('p70').className=x?'':'on';form()}
+document.addEventListener('click',e=>{const i=e.target.dataset.t;if(i!==undefined){t=+i;form()}});
+$('p47').onclick=()=>load(1);$('p70').onclick=()=>load(0);
+load(1);
+</script></body></html>
